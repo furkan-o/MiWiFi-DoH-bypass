@@ -43,40 +43,43 @@ Since the Xiaomi AX3000T runs an ARM64 dual-core processor, cross-compile the Go
 
 
 # On Linux/macOS
+```
 env GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o dohproxy main.go
-
+```
 # On Windows PowerShell
+```
 $env:GOOS="linux"; $env:GOARCH="arm64"; go build -ldflags="-s -w" -o dohproxy main.go
+```
 2. Transfer to Router
 Deploy the binary to the router's non-volatile storage partition (/data) so it persists across reboots:
 
 
-scp dohproxy root@192.168.31.1:/data/
+```scp dohproxy root@192.168.31.1:/data/```
 Connect via SSH and grant execution rights:
 
 
-chmod +x /data/dohproxy
+```chmod +x /data/dohproxy```
 
 #### Configuration
 1. Router WAN DNS & Loop Fix
 To prevent standard TLS/NTP bootstrap deadlocks, isolate system DNS tasks by updating the local dnsmasq include directory:
 
 
-echo -e "no-resolv\nserver=/1.1.1.1/8.8.8.8\nserver=127.0.0.1#5353" > /etc/dnsmasq.d/doh_proxy.conf
+```echo -e "no-resolv\nserver=/1.1.1.1/8.8.8.8\nserver=127.0.0.1#5353" > /etc/dnsmasq.d/doh_proxy.conf```
 Restart the DNS dispatcher:
 
 
-killall dnsmasq
+```killall dnsmasq
 /etc/init.d/dnsmasq start
-
+```
 ### 2. Native System Automation
 Create a startup service inside the procd manager to automate execution and enable watchdogs:
 
 
-vi /etc/init.d/dohproxy
+```vi /etc/init.d/dohproxy```
 Paste the following service definition:
 
-
+```
 #!/bin/sh /etc/rc.common
 
 START=15
@@ -99,13 +102,14 @@ start_service() {
 stop_service() {
     killall dohproxy
 }
+```
 Register and arm the boot sequence:
 
 
-chmod +x /etc/init.d/dohproxy
+```chmod +x /etc/init.d/dohproxy
 /etc/init.d/dohproxy enable
 /etc/init.d/dohproxy start
-
+```
 ## Verification
 To confirm the cryptographic pipe is active across your network, restart the hardware (reboot), connect any client device to the wireless pool, and visit:
 
