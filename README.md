@@ -10,7 +10,10 @@ It bypasses local ISP DNS manipulation, transparently routing all network-wide D
 - **RAM Optimized:** Fine-tuned runtime using aggressive Garbage Collection targets (`GOGC=20`) to maintain a minimal memory footprint (under ~10-15MB RAM), preventing the router's OOM killer from terminating the process.
 - **Connection Pooling:** Utilizes a structured `http.Client` with explicit timeouts and connection recycling to avoid raw TCP/TLS handshake overhead on every query.
 - **Resilient Integration:** Integrates into Xiaomi's native `procd` init system for automatic respawning upon failure and cold-boot activation.
-
+```
+root@XiaoQiang:~# cat /proc/23598/status | grep -E 'VmRSS'
+VmRSS:      9972 kB
+```
 ---
 
 ## Technical Architecture
